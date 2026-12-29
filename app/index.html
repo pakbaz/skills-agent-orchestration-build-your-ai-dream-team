@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="dashboard__header">
+      <h1 class="dashboard__title">Project Pulse</h1>
+      <p class="dashboard__subtitle">Status, owners, and recent activity for every project.</p>
+    </header>
+
+    <p class="dashboard__message" role="status">Loading projects…</p>
+
+    <ul class="project-grid" role="list" aria-label="Projects"></ul>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var DATA_URL = "project-data.json";
+      var NOT_SET = "Not set";
+      var ALLOWED_STATUS = ["On track", "At risk", "Blocked", "Done"];
+      var ALLOWED_PRIORITY = ["High", "Medium", "Low"];
+
+      var messageElement = document.querySelector(".dashboard__message");
+      var gridElement = document.querySelector(".project-grid");
+
+      var MESSAGE_VARIANTS = ["error", "empty"];
+
+      // variant is "error", "empty", or omitted for a neutral message such as loading.
+      function setMessageVariant(variant) {
+        MESSAGE_VARIANTS.forEach(function (name) {
+          messageElement.classList.toggle("dashboard__message--" + name, name === variant);
+        });
+      }
+
+      function showMessage(text, variant) {
+        setMessageVariant(variant);
+        messageElement.textContent = text;
+        messageElement.hidden = false;
+      }
+
+      function hideMessage() {
+        setMessageVariant(null);
+        messageElement.textContent = "";
+        messageElement.hidden = true;
+      }
+
+      // Returns the trimmed string value, or "Not set" for missing, empty, or non-string values.
+      function readField(project, fieldName) {
+        var value = project[fieldName];
+        if (typeof value !== "string" || value.trim() === "") {
+          return NOT_SET;
+        }
+        return value.trim();
+      }
+
+      // Lowercase and hyphenate an allowed value; anything else becomes "unknown".
+      function toModifier(value, allowedValues) {
+        if (allowedValues.indexOf(value) === -1) {
+          return "unknown";
+        }
+        return value.toLowerCase().replace(/\s+/g, "-");
+      }
+
+      function createElement(tagName, className, text) {
+        var element = document.createElement(tagName);
+        if (className) {
+          element.className = className;
+        }
+        if (typeof text === "string") {
+          element.textContent = text;
+        }
+        return element;
+      }
+
+      function createProjectCard(rawProject) {
+        var project = rawProject !== null && typeof rawProject === "object" ? rawProject : {};
+
+        var name = readField(project, "name");
+        var owner = readField(project, "owner");
+        var status = readField(project, "status");
+        var recentActivity = readField(project, "recentActivity");
+        var priority = readField(project, "priority");
+        var summary = typeof project.summary === "string" ? project.summary.trim() : "";
+
+        var listItem = document.createElement("li");
+        var card = createElement("article", "project-card");
+
+        card.appendChild(createElement("h2", "project-card__name", name));
+        card.appendChild(createElement("p", "project-card__owner", "Owner: " + owner));
+
+        var statusBadge = createElement(
+          "span",
+          "status-badge status-badge--" + toModifier(status, ALLOWED_STATUS),
+          "Status: " + status
+        );
+        var priorityBadge = createElement(
+          "span",
+          "priority-badge priority-badge--" + toModifier(priority, ALLOWED_PRIORITY),
+          "Priority: " + priority
+        );
+        card.appendChild(statusBadge);
+        card.appendChild(priorityBadge);
+
+        card.appendChild(createElement("p", "project-card__activity", "Recent activity: " + recentActivity));
+
+        if (summary !== "") {
+          card.appendChild(createElement("p", "project-card__summary", summary));
+        }
+
+        listItem.appendChild(card);
+        return listItem;
+      }
+
+      function renderProjects(projects) {
+        gridElement.replaceChildren();
+
+        if (projects.length === 0) {
+          showMessage("No projects to show yet.", "empty");
+          return;
+        }
+
+        projects.forEach(function (project) {
+          gridElement.appendChild(createProjectCard(project));
+        });
+        hideMessage();
+      }
+
+      function loadProjects() {
+        showMessage("Loading projects…");
+
+        fetch(DATA_URL)
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("The server returned " + response.status + " for " + DATA_URL + ".");
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            if (data === null || typeof data !== "object" || !Array.isArray(data.projects)) {
+              throw new Error(DATA_URL + " must contain a top-level \"projects\" array.");
+            }
+            renderProjects(data.projects);
+          })
+          .catch(function (error) {
+            gridElement.replaceChildren();
+            showMessage(
+              "Could not load projects. " + error.message +
+              " Start the dashboard with Run and Debug → \"Run Project Pulse Dashboard\" instead of opening index.html directly.",
+              "error"
+            );
+          });
+      }
+
+      loadProjects();
+    })();
+  </script>
+</body>
+</html>

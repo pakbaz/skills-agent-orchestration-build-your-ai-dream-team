@@ -1,0 +1,43 @@
+{
+  "projects": [
+    {
+      "name": "Docs Refresh",
+      "owner": "Mona Lisa",
+      "status": "On track",
+      "recentActivity": "Merged accessibility fixes for the getting-started guide, 2 days ago",
+      "priority": "High",
+      "summary": "Rewrite the contributor docs so new folks can ship their first change in under an hour."
+    },
+    {
+      "name": "CI Pipeline Speedup",
+      "owner": "Hubot",
+      "status": "At risk",
+      "recentActivity": "Cache hit rate dropped after the runner upgrade, investigating",
+      "priority": "High",
+      "summary": "Cut average pull request build time from 14 minutes to under 6."
+    },
+    {
+      "name": "Design System Tokens",
+      "owner": "Octocat",
+      "status": "Blocked",
+      "recentActivity": "Waiting on brand team sign-off for the new color palette",
+      "priority": "Medium",
+      "summary": "Move hard-coded colors and spacing into shared design tokens."
+    },
+    {
+      "name": "Onboarding Checklist",
+      "owner": "Ada Lovelace",
+      "status": "Done",
+      "recentActivity": "Shipped the final checklist and closed the tracking issue, last week",
+      "priority": "Low",
+      "summary": "A step-by-step checklist for a contributor's first week."
+    },
+    {
+      "name": "Issue Triage Bot",
+      "owner": "Grace Hopper",
+      "status": "On track",
+      "recentActivity": "Added auto-labeling for bug reports, yesterday",
+      "priority": "Medium"
+    }
+  ]
+}

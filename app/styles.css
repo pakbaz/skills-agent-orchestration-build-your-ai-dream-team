@@ -1,0 +1,424 @@
+/* ==========================================================================
+   Project Pulse — dashboard styles
+   Owner: Designer. Built against the shared markup contract in
+   docs/project-pulse-plan.md. System fonts only, no external assets.
+
+   Contrast notes (all text pairs meet WCAG AA 4.5:1, most meet AAA):
+   - Body text  #1e293b on #ffffff  ≈ 14.6:1
+   - Muted text #475569 on #ffffff  ≈ 7.6:1
+   - Badge text uses -900 / -800 tones on -100 tints (≥ 7:1 each)
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+  --pp-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+
+  --pp-bg: #f1f5f9;
+  --pp-bg-accent: #e0e7ff;
+  --pp-surface: #ffffff;
+  --pp-text: #1e293b;
+  --pp-text-muted: #475569;
+  --pp-border: #cbd5e1;
+  --pp-brand: #4338ca;
+  --pp-focus: #1d4ed8;
+
+  --pp-radius-lg: 16px;
+  --pp-radius-md: 10px;
+  --pp-radius-pill: 999px;
+
+  --pp-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+  --pp-shadow-card-hover: 0 2px 4px rgba(15, 23, 42, 0.08),
+    0 12px 28px rgba(15, 23, 42, 0.14);
+
+  --pp-space-1: 0.25rem;
+  --pp-space-2: 0.5rem;
+  --pp-space-3: 0.75rem;
+  --pp-space-4: 1rem;
+  --pp-space-5: 1.5rem;
+  --pp-space-6: 2rem;
+
+  color-scheme: light;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--pp-font);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--pp-text);
+  background:
+    linear-gradient(180deg, var(--pp-bg-accent) 0, var(--pp-bg) 18rem)
+    no-repeat,
+    var(--pp-bg);
+}
+
+/* Visible, consistent keyboard focus for any interactive element. */
+:focus-visible {
+  outline: 3px solid var(--pp-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Dashboard container ---------- */
+.dashboard {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--pp-space-6) var(--pp-space-4) var(--pp-space-6);
+}
+
+@media (min-width: 640px) {
+  .dashboard {
+    padding: 3rem var(--pp-space-6) 4rem;
+  }
+}
+
+/* ---------- Header ---------- */
+.dashboard__header {
+  margin-bottom: var(--pp-space-6);
+  padding-bottom: var(--pp-space-5);
+  border-bottom: 1px solid var(--pp-border);
+}
+
+.dashboard__title {
+  display: flex;
+  align-items: center;
+  gap: var(--pp-space-3);
+  margin: 0;
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+/* Decorative "pulse" mark; pure CSS, ignored by assistive tech. */
+.dashboard__title::before {
+  content: "";
+  flex: none;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: var(--pp-brand);
+  box-shadow: 0 0 0 0.18em rgba(67, 56, 202, 0.2);
+}
+
+.dashboard__subtitle {
+  margin: var(--pp-space-2) 0 0;
+  max-width: 60ch;
+  font-size: 1.0625rem;
+  color: var(--pp-text-muted);
+}
+
+/* ---------- Status / loading / error message ---------- */
+.dashboard__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pp-space-3);
+  margin: 0 0 var(--pp-space-5);
+  padding: var(--pp-space-4) var(--pp-space-5);
+  max-width: 70ch;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #1e3a8a;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  border-left: 6px solid #1d4ed8;
+  border-radius: var(--pp-radius-md);
+  overflow-wrap: anywhere;
+}
+
+.dashboard__message::before {
+  content: "ℹ";
+  content: "ℹ" / ""; /* empty alt text: decorative, not announced */
+  flex: none;
+  font-weight: 700;
+}
+
+/* Hide the box entirely when the script clears the message. The script sets
+   the `hidden` attribute, which `display: flex` above would otherwise
+   override, so both hooks are covered. */
+.dashboard__message:empty,
+.dashboard__message[hidden] {
+  display: none;
+}
+
+/* Optional state hooks (not required by the contract; used if present). */
+.dashboard__message--error,
+.dashboard__message[data-state="error"] {
+  color: #7f1d1d;
+  background: #fef2f2;
+  border-color: #fca5a5;
+  border-left-color: #b91c1c;
+}
+
+.dashboard__message--error::before,
+.dashboard__message[data-state="error"]::before {
+  content: "⚠";
+  content: "⚠" / "";
+}
+
+.dashboard__message--empty,
+.dashboard__message[data-state="empty"] {
+  color: #334155;
+  background: #f8fafc;
+  border-color: var(--pp-border);
+  border-left-color: #64748b;
+}
+
+/* ---------- Project grid ---------- */
+.project-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--pp-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .project-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+.project-grid > li {
+  display: flex; /* lets cards in a row share equal height */
+  min-width: 0;
+}
+
+/* ---------- Project card ---------- */
+.project-card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: var(--pp-space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--pp-space-5);
+  background: var(--pp-surface);
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--pp-brand);
+  border-radius: var(--pp-radius-lg);
+  box-shadow: var(--pp-shadow-card);
+  overflow-wrap: anywhere;
+  word-break: normal;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+/* Block-level children span the full row; badges sit side by side. */
+.project-card > :not(.status-badge):not(.priority-badge) {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.project-card:hover {
+  box-shadow: var(--pp-shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.project-card:focus-within {
+  box-shadow: var(--pp-shadow-card-hover), 0 0 0 3px var(--pp-focus);
+}
+
+.project-card__name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+}
+
+.project-card__owner {
+  margin: 0 0 var(--pp-space-2);
+  font-size: 0.9375rem;
+  color: var(--pp-text-muted);
+}
+
+.project-card__activity {
+  margin: var(--pp-space-3) 0 0;
+  padding: var(--pp-space-3);
+  font-size: 0.9375rem;
+  color: #334155;
+  background: #f8fafc;
+  border-radius: var(--pp-radius-md);
+  border-left: 3px solid #94a3b8;
+}
+
+.project-card__summary {
+  margin: var(--pp-space-2) 0 0;
+  font-size: 0.9375rem;
+  color: var(--pp-text);
+}
+
+/* Accent the card top border by status (redundant with badge text). */
+.project-card:has(.status-badge--on-track) { border-top-color: #15803d; }
+.project-card:has(.status-badge--at-risk)  { border-top-color: #b45309; }
+.project-card:has(.status-badge--blocked)  { border-top-color: #b91c1c; }
+.project-card:has(.status-badge--done)     { border-top-color: #1d4ed8; }
+.project-card:has(.status-badge--unknown)  { border-top-color: #64748b; }
+
+/* ---------- Shared badge base ---------- */
+.status-badge,
+.priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  padding: 0.25em 0.7em;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid transparent;
+}
+
+/* ---------- Status badge: filled pill with a dot ---------- */
+.status-badge {
+  border-radius: var(--pp-radius-pill);
+}
+
+.status-badge::before {
+  content: "";
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-badge--on-track {
+  color: #14532d;
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.status-badge--at-risk {
+  color: #78350f;
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.status-badge--blocked {
+  color: #7f1d1d;
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.status-badge--done {
+  color: #1e3a8a;
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.status-badge--unknown {
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px dashed #64748b;
+}
+
+/* ---------- Priority badge: outlined, squarer shape with a signal bar ----
+   Shape and fill differ from status badges so the two never look alike,
+   even without color. */
+.priority-badge {
+  border-radius: 6px;
+  background: #ffffff;
+  border-width: 1.5px;
+}
+
+.priority-badge::before {
+  content: "";
+  flex: none;
+  width: 0.3em;
+  height: 0.9em;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.priority-badge--high {
+  color: #9f1239;
+  border-color: #9f1239;
+  background: #fff1f2;
+}
+
+.priority-badge--medium {
+  color: #92400e;
+  border-color: #b45309;
+  background: #fffbeb;
+}
+
+.priority-badge--low {
+  color: #075985;
+  border-color: #0369a1;
+  background: #f0f9ff;
+}
+
+.priority-badge--unknown {
+  color: #334155;
+  border-color: #64748b;
+  border-style: dashed;
+  background: #f8fafc;
+}
+
+/* ---------- Accessibility preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .project-card:hover {
+    transform: none;
+  }
+}
+
+/* Windows High Contrast / forced colors: keep boundaries visible. */
+@media (forced-colors: active) {
+  .project-card,
+  .dashboard__message,
+  .status-badge,
+  .priority-badge {
+    border: 1px solid CanvasText;
+  }
+
+  .status-badge::before,
+  .priority-badge::before,
+  .dashboard__title::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* Narrow phones: tighten card padding so text has room at 200% zoom. */
+@media (max-width: 360px) {
+  .project-card {
+    padding: var(--pp-space-4);
+  }
+}
